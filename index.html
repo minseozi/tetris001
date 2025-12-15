@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>모바일 테트리스</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"> 
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="tetris-canvas"></canvas> 
+        <div id="info">
+            <p>Score: <span id="score">0</span></p>
+            <p>Level: <span id="level">1</span></p>
+            <div id="next-piece"></div> </div>
+        
+        <div id="controls">
+            <button id="left">◀️</button>
+            <button id="rotate">🔄</button>
+            <button id="right">▶️</button>
+            <button id="down">⬇️</button>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
+// 예시: I 블록과 O 블록
+const TETROMINOES = [
+    [
+        [0, 0, 0, 0], // I 블록 (4x4 정의)
+        [1, 1, 1, 1],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+    ],
+    [
+        [2, 2], // O 블록 (2x2 정의)
+        [2, 2],
+    ],
+    // 나머지 블록들...
+];
+
+const COLORS = [
+    null, // 0은 빈 공간
+    'cyan', // 1번 블록 색상
+    'yellow', // 2번 블록 색상
+    // 나머지 색상...
+];
+// 예시: 터치 시작점 기록
+let startX, startY;
+
+document.getElementById('tetris-canvas').addEventListener('touchstart', (e) => {
+    // 터치 지점 기록
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+});
+
+document.getElementById('tetris-canvas').addEventListener('touchend', (e) => {
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    
+    const dx = endX - startX;
+    const dy = endY - startY;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+        // 좌우 스와이프 (이동)
+        if (dx > 30) movePiece('right');
+        else if (dx < -30) movePiece('left');
+    } else if (Math.abs(dy) > 30) {
+        // 상하 스와이프 (회전/드롭)
+        if (dy > 0) movePiece('down'); // Soft drop
+        else rotatePiece(); // 위로 스와이프는 회전으로 설정
+    } else {
+        // 탭 (회전)
+        rotatePiece();
+    }
+});
